@@ -1,0 +1,76 @@
+CREATE TABLE `history` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `warehouse_id` int NOT NULL,
+  `product_id` int NOT NULL,
+  `quantity` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `status` varchar(10) NOT NULL,
+  `doing` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+)
+
+CREATE TABLE `history` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `warehouse_id` int NOT NULL,
+  `product_id` int NOT NULL,
+  `quantity` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `status` varchar(10) NOT NULL,
+  `doing` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+)
+
+CREATE TABLE `products` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `sku` varchar(50) NOT NULL COMMENT 'Артикул или штрихкод',
+  `name` varchar(255) NOT NULL COMMENT 'Название товара',
+  `description` text,
+  `unit` varchar(20) DEFAULT 'шт' COMMENT 'Единица измерения',
+  `price` decimal(10,2) DEFAULT '0.00',
+  `is_active` tinyint(1) DEFAULT '1',
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `sku` (`sku`),
+  KEY `idx_name` (`name`)
+) 
+
+CREATE TABLE `stock` (
+  `warehouse_id` int unsigned NOT NULL,
+  `product_id` bigint unsigned NOT NULL,
+  `quantity` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`warehouse_id`,`product_id`),
+  KEY `fk_stock_product` (`product_id`),
+  CONSTRAINT `fk_stock_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_stock_warehouse` FOREIGN KEY (`warehouse_id`) REFERENCES `warehouses` (`id`) ON DELETE CASCADE
+)
+
+CREATE TABLE `stock_slot_allocations` (
+  `warehouse_id` int unsigned NOT NULL,
+  `slot_code` varchar(50) NOT NULL,
+  `product_id` bigint unsigned NOT NULL,
+  `quantity` decimal(12,2) NOT NULL DEFAULT '0.00',
+  PRIMARY KEY (`warehouse_id`,`slot_code`,`product_id`),
+  UNIQUE KEY `unique_slot_product` (`warehouse_id`,`slot_code`,`product_id`),
+  KEY `idx_allocation_stock` (`warehouse_id`,`product_id`),
+  CONSTRAINT `fk_allocation_slot_code` FOREIGN KEY (`warehouse_id`, `slot_code`) REFERENCES `warehouse_slots` (`warehouse_id`, `code`) ON DELETE CASCADE,
+  CONSTRAINT `stock_slot_allocations_ibfk_2` FOREIGN KEY (`warehouse_id`, `product_id`) REFERENCES `stock` (`warehouse_id`, `product_id`) ON DELETE CASCADE
+) 
+
+CREATE TABLE `warehouse_slots` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `warehouse_id` int unsigned NOT NULL,
+  `code` varchar(50) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_warehouse_slot_id` (`warehouse_id`,`id`),
+  UNIQUE KEY `unique_warehouse_slot` (`warehouse_id`,`code`)
+) 
+
+CREATE TABLE `warehouses` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(100) NOT NULL COMMENT 'Полное название склада',
+  `code` varchar(20) NOT NULL COMMENT 'Уникальный код (напр. MSK-01)',
+  `address` varchar(255) DEFAULT NULL,
+  `is_active` tinyint(1) DEFAULT '1',
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `code` (`code`)
+)
